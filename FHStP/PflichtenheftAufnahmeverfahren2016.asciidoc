@@ -1,5 +1,5 @@
-Lastenheft Online Bewerbung 2015
-================================
+Pflichtenheft Aufnahemverfahren FHStP 2016
+==========================================
 :AN:	Forty Seeds IT Solutions GmbH
 :AG:	Fachhochschule St. Pölten GmbH
 
@@ -321,11 +321,6 @@ Die Inbetriebnahme beinhaltet Testing, Korrekturen und Support.
 *Support*:: Wartung der Support inkl. Fehlerbehebungen
 
 <<<
-
-[appendix]
-== AGB
-
-include::../../AGB.asciidoc[]
 
 [appendix]
 == Screenshots
