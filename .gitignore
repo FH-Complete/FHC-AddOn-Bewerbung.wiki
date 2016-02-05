@@ -1,0 +1,6 @@
+*.html
+*.odt
+*.pdf
+*.xml
+!*docinfo.xml
+
