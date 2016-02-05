@@ -1,0 +1,384 @@
+Lastenheft Online Bewerbung 2015
+================================
+:AN:	Forty Seeds IT Solutions GmbH
+:AG:	Fachhochschule St. Pölten GmbH
+
+.Auftraggeber
+********************************
+Fachhochschule St. Pölten GmbH +
+z.H. Franz Kern +
+Matthias Corvinusstraße 15 +
+3100 St. Pölten +
+Österreich
+********************************
+
+.Auftragnehmer
+********************************
+FortySeeds IT-Solutions GmbH +
+Perinetgasse 2 +
+A-1020 Wien +
+Österreich
+********************************
+
+== Beschreibung
+
+Die FH St.Pölten erneuert den Prozess der Aufnahme für ihre BewerberInnen. Dabei werden auch technische Änderungen stattfinden. +
+Bisher wurde der Prozess der Aufnahme mittels einem eigenen Tool technisch unterstützt. Nachdem bereits FH-Complete als Management-System im Einsatz ist, erscheint es sinnvoll, das neue OnlineBewerbungsTool als Erweiterung von FH-Complete zu konzipieren. Dabei wird von FH-Complete in Version 3.2 oder höher ausgegangen.
+
+Im Folgenden wird der Prozess "Aufnahmeverfahren" beschrieben. Das Dokument wird in mehrere Bereiche unterteilt:
+
+- Prozessbeschreibung
+- Use Cases: Welche Rollen bedienen welche Aktivitäten
+- Activities: Flussdiagramm des Prozesses
+- Sequences: Sequenzdiagramm mit Rollen und Detailaktivitäten. 
+
+=== Prozessbeschreibung
+
+1. Auswahl der Studiengänge:
+- Ausklappbar: Studiengang/Lehrgang->Art(Bakk/Master)->Details->Checkbox->JetztBewerbenButton (siehe Anhang)
+2. Persönliche Daten footnote:[Nach dem "JetztBewerbenButton"!]
+- Dokumente: (Staatsbürgerschaft, ...)
+- Für alle gleiche Dokumente
+3. Zugangsvoraussetzung
+- Je Studiegangstyp (Bachelor, Master, Lehrgang)
+- Dokumente: (Maturazeugnis, ...)
+- Motivationsschreiben: WYSIWYG-Editor (Vorlage hinterlegbar je Dokumententyp)
+4. Zusammenfassung
+* Gesamte Bewerbungsunterlagen (inkl.Punkte 1, 2, 3) auf einer Seite zusammengefasst.
+** inkl. Thumbnails von Dokumenten
+* PDF Export
+5. Aufnahmetermine:
+* Sammeltermin für mehrere Studiengänge
+* Mehrere Termine für einen Studiengang
+* Mehrere Terminarten unterschiedlich pro Studiengang
+** Reihungstest
+*** Ein Termin auch für mehrere Studiengänge
+*** Anmeldefristen
+*** Maximale Teilnehmer (Gesamt und pro Studiengang)
+** Gespräch
+** Inskription
+* Mehrere Termine für einen Studiengang:
+** Bewerber kann Termin bis Tag X vor Termin wählen und je nach Studiengang bearbeiten.
+** Je nach Studiengang gibt es ein Teilnehmerlimit pro Termin bzw. automatische Platzzuteilung in zugewiesenen Räumen.
+** Teilnehmergruppe wird vorher festgelegt (nicht alle Bewerber!)
+** Nach Reihungstest wird Gruppe definiert und zweite Terminwahl freigeben.
+** Der dritte Schritt ist nach Gruppendefinition Freigabe von Terminwahl für Einzelgesprächstermine.
+
+=== UseCase (UserStories)
+Vereinfachte Dartstellung, Details erfolgen im Analyseworkshop.
+
+["plantuml", "usecase.png"]
+---------------------------------------------------------------------
+actor Bewerber
+actor Assistenz
+
+(Studienplan wählen) as (Studienplan)
+
+Bewerber --> (Start)
+(Start) .> (Login)
+(Start) .> (Registrierung)
+Bewerber --> (Registrierung)
+Bewerber --> (Login)
+Bewerber --> (Studienplan)
+Bewerber --> (Stammdaten)
+note "Vorname\nNachname\nKontaktdaten\nNotfallkontakt" as Nstammdaten
+(Stammdaten) .. Nstammdaten
+Bewerber --> (Dienstgeber)
+note "optional" as optional
+(Dienstgeber) .. optional
+Bewerber --> (Dokumente)
+Assistenz --> (Dokumente)
+Assistenz --> (ZGV)
+Bewerber ---> (Reihungstest)
+Assistenz ---> (Reihungstest)
+Assistenz --> (Reihung)
+Bewerber ----> (Inskription)
+Assistenz ----> (Inskription)
+
+
+---------------------------------------------------------------------
+
+=== Activity
+Vereinfachte Dartstellung, Details erfolgen im Analyseworkshop.
+
+["plantuml", "activity.png"]
+---------------------------------------------------------------------
+(*) --> "Registrierung"
+(*) --> Login
+"Registrierung" --> Login
+--> "Studienplan wählen"
+note right: Vorauswahl über den Link der www-Website
+--> Stammdaten
+--> "Dokumente upload"
+--> "Bewerbung abschicken"
+--> "Zugangsvorraussetzung\nDokumente prüfen"
+if "Formalkriterien erfüllt?" then
+  -->[Ja] "Neuer Status Interessent mit ZGV"
+	--> "Reihungstest"
+	--> "Neuer Status Bewerber"
+else
+  -->[Nein] "Absage"
+  --> (*)
+endif
+
+Reihungstest --> "Aliquote Reduktion"
+--> Reihung
+if "Aufgenommen?" then
+	-->[Ja] Aufnahme
+	--> Inskription
+	-right-> (*)
+else
+	->[Nein] "Absage"
+endif
+---------------------------------------------------------------------
+
+.Beispiel eines Ablaufs
+[width="95%",cols=">s,^2m,^2e,^",options="header"]
+|==========================
+|Schritt |Status |Bestätigt| Bemerkung
+|Registrierung | | | BewerberIn registriert sich. Zugangscode wird verschickt. Bestätigungsmail
+wird versandt.
+|Studienplan |PreInteressent | |BewerberIn wählt einen Studienplan.
+|Bewerbung abschicken |Interessent | |BewerberIn schickt Bewerbung ab. Vorher füllt er Personendaten inkl. Zugangsvoraussetzungen aus und wählt wenn vorhanden Aufnahmetermin (kann auch später passieren).
+|Studiengang bestätigt |Interessent |Datum | CSC / Studiengang prüft und gibt bei manchen
+Studiengängen Terminwahl frei
+|ZGV |Interessent |ZGV mit Datum | Assistenz prüft ZGV und erfasst Art, Ort und Datum. Kann auch nachgereicht werden.
+|Anmeldung Reihungstest |Interessent |Datum des Reihungstests | BewerberIn wählt Reihungstesttermin
+|Reihungstest|Interessent |Reihungstest angetreten | BewerberIn absolviert den Reihungstest. Assistenz erfasst das und übernimmt die Ergebnisse.
+|Bewerber |Bewerber |Datum | Assistenz setzt neuen Status und bestätigt.
+|Aliquote Reduktion |Aufgenommen/Warteliste |Datum | Nach der Reihung kommt die Bewerbung auf die Warteliste oder wird gleich aufgenommen.
+|Inskription |Student |Datum | Mit der Inskription wird eine Bewerbung positiv abgeschlossen -> ord. Studierende
+|==========================
+
+=== Sequenzdiagramm
+
+["plantuml", "sequence.png"]
+---------------------------------------------------------------------
+hide footbox
+title Aufnahmeverfahren
+actor Bewerber
+participant "<< Online Formular >>\nCIS:Registrierung\n ------------ \nName\neMail\nStudienrichtung\nCaptcha" as CIS_Registrierung
+participant "<< Online Formular >>\nCIS:Bewerbung\n ------------ \nStammdaten\nStudienplan\nDokumente\nTermine\nZahlungen" as CIS_Bewerbung
+actor Sekretariat
+
+== Registrierung ==
+[-> Bewerber: Start
+activate Bewerber #LightGreen
+Bewerber -> CIS_Registrierung: online Registrierung
+activate CIS_Registrierung #FFBBBB
+CIS_Registrierung --> Bewerber: Zugangscode per eMail
+deactivate CIS_Registrierung
+... Some Time later ...
+== Bewerbung ==
+[-> Bewerber: Neueinstieg
+Bewerber -> CIS_Bewerbung: online Bewerbung
+activate CIS_Bewerbung #DarkSalmon
+CIS_Bewerbung -> Sekretariat: Infomail
+activate Sekretariat #LightYellow
+alt Bewerbung akzeptiert
+	note right of Sekretariat: Bewerbung prüfen
+    Sekretariat -> Bewerber: Reihungstesttermin wählen
+else Bewerbung mangelhaft
+    Sekretariat -> Bewerber: Infomail zur Mängelbehebung
+else Bewerbung abgelehnt
+    Sekretariat -> Bewerber: Infomail mit Begründung
+end
+
+deactivate CIS_Bewerbung
+... Some Time later ...
+== Inskription ==
+Bewerber -> Sekretariat: Originaldokumente
+Sekretariat -> FAS: Neuer Status Student
+deactivate Sekretariat
+deactivate Bewerber
+---------------------------------------------------------------------
+
+<<<
+
+== Arbeitspakete
+
+=== AP: Analyse 
+.Die Analyse beinhaltet folgende Teilbereiche
+- 2 Vorort Workshops
+- inkl Vor- und Nachbereitung
+- Genaue Definition der Userstories in Hinblick auf das Lastenheft (Anhang)
+- Erstellung des Pflichtenhefts
+- Erstellung des Projektplans inkl. Tasks und Milestones
+
+=== AP: Implementierung
+Um den neuen Prozess innerhalb FH-Complete abbilden zu können sind folgende Implementierungen notwendig. Die einzelnen Tasks sind in Userstories zusammengefasst. 
+
+.Grundlegend gelten folgende Features als gegeben:
+- Einmalige und einfache Registrierung
+	* Aktive Studierende können sich auch mit ihrem FH-Account anmelden (keine Registrierung notwendig)
+	** Interessant für Masterbewerbungen oder Wiederkehrer!
+- Die Daten werden nur einmal eingegeben, für weitere Studiengänge werden nur mehr die
+fehlenden Daten erfragt.
+- Informationen zum Bewerbungsstatus der einzelnen Studiengänge werden als erstes angezeigt.
+- Auswahl von zusätzlichen Studiengang/Lehrgang jederzeit möglich.
+- Zugangsvoraussetzungen die bei verschiedenen Studiengängen differieren sind unterschiedlich einzugeben.
+- Dokumenten Upload: Dokumente können auch nachgereicht werden (sinnvoll bei Maturazeugnis)
+	* Dokumentenliste generiert sich aus mehreren Studiengängen, so muss zB ein Foto nur einmal hochgeladen werden.
+- Ob man sich für einen Bachelor- oder Masterstudiengang bewirbt soll gleich zu Beginn der
+Online Bewerbung ausgewählt werden und nicht erst bei den Zugangsvoraussetzungen. Hier
+wird auch zwischen VZ und BB unterschieden werden.
+- Admin-UI ist FAS aus FH-Complete
+
+==== US: User Defined Fields (15 SP)
+Der Systemadministrator kann in allen Bereichen eines Bewerbungsformulars eigene Attribute
+definieren und ändern (Bezeichung EN/DE, Position im Formular, Validierungsregel PLUS Abhänigigkeit zu anderen Feldern).
+
+.Metadaten
+- Name des Attributs
+- Datentyp
+- Position (Reihung und FormularID)
+- Validierungsregeln (RegExp.)
+- Sichtbarkeit ist abhänig von anderen Feldern (RegExp. auf Inhalt (Value) des Feldes)
+
+==== US: Bewerbung auf Studienplan (10 SP)
+Bisher ist die Bewerbung in FH-Complete nur für einen "Studiengang" (nicht Studienplan) möglich. Das verhindert eine Mehrfachbewerbung innerhalb eines Studiengangs. +
+
+.Beispiel
+- Gleichzeitige Bewerbung für "Bachelor IT Security VZ" und "Bachelor IT Security BB"
+
+Durch die Bewerbung für einen Studienplan wird diese Mehrfachbewerbung möglich. Im Studienplan wird darüberhinaus auch noch die Sprache berücksichtigt.
+.Kernattribute im Studienplan
+- OrgForm (VZ,BB,...)
+- Sprache
+- Einsatz für die Bewerbung (WS2015/1.Semester, WS2015/3. Semester, SS2016/2.Semester, ...)
+
+.Sonderfall BSE:
+- ob für 6. oder 7. Semester angemeldet werden soll wird meistens im
+Bewerbungsgespräch geklärt, sollte aber ausgewählt werden können.
+
+
+==== US: Heimatadresse (3 SP)
+Die Heimatadresse liegt derzeit an der Person. Im Falle eines Wechsels (Bakk -> Master) könnte sich diese Adresse ändern.
+Eine Lösung könnte sein, die Heimatadresse zusätzlich noch einem Studiengang zuzuordnen.
+
+==== US: Bewerbungsdokumente (3 SP)
+Im System können verschiedene Dokumenttypen definiert werden (Foto, Meldezettel, Ausweis, Zeugnis, ...)
+
+.Dokumenttypen können wie folgt zugeordnet werden
+* Studiengang -> wird generell für die Bewerbung benötigt
+* Online -> in der OnlineBewerbung verfügbar
+** pflicht oder optional (wird nachgereicht)
+
+Wird ein Dokument nicht akzepiert, kann es gelöscht werden und zusätzlich mit einem Begründungstext versehen werden. Der Bewerber wird automatisch per Mail informiert.
+
+==== US: Motivationsschreiben (5 SP)
+Ein Textfeld damit zB Motivationsschreiben direkt in die Anmeldung geschrieben werden
+können.
+
+.Ist als Erweiterung bei den Dokumenten zu sehen:
+- Kein Upload sondern eben ein Textfeld (WYSIWYG-Editor mit eingeschränkter Formatierung -> vorzugsweise Markdown)
+- Vorlage hinterlegbar: Editor kann schon vorab mit Text befüllt werden und die Bewerber
+müssen im Editor Antworten schreiben.
+
+==== US: Aufnahmetermin (10 SP)
+Soll in Zukunft nur in diesem System laufen und die unterschiedlichen Vorgangsweisen wie momentan bei Technik, Wirtschaft, Sozialarbeit, Gesundheit abbilden. Hier geht es nur um die Terminauswahl, hängt nicht bei allen Studiengängen mit dem Testverfahren zusammen.
+
+Tool im Backend zur genaueren Zuteilung der Bewerber:
+
+- Anm. Technik: Mehrere Aufnahmetage wählbar aber gültig für alle technischen Studiengänge
+** für Bewerber 1 Termintag: ein ganzer Tag mit Test und Gespräch (könnte noch überdacht werden)
+- Anm. Gesundheit: an mehreren Tagen. Mail übers System zur Anmeldung für den AT. Bewerbung für den Bewerbungstag mit Uhrzeiten, Raumzuteilung und verschiedenen Runden (Reihungstest, Berufseignungstest, Gespräch).
+- Anm. Soziale Arbeit: Gruppenarbeiten, einen Tag auswählen und Uhrzeit später.
+- Anm. MH: Das Aufnahmetool soll ins neue System integriert werden! Von Anfang an denselben User verwenden!
+
+==== US: Messaging (5 SP)
+Sämtliche Nachrichten werden intern gespeichert.
+
+* Jede Person im System hat eine Nachrichtenbox.
+* Interne Nachrichten werden an in dieser Box gespeichert.
+* Textbausteine sind möglich.
+* Nachricht wird auch an die Zustelladresse geschickt.
+** Dabei wird der Nachrichteninhalt als externer Inhalt mitgegeben.
+** Durch einen Token kann dieser Inhalt angezeigt werden.
+
+.Vorteile:
+- Nachrichten und dessen Status werden im FAS sichtbar. (Karteireiter Nachrichten)
+- Durch dieses System wird auch erkannt, ob die Nachricht gelesen wurde.
+- Attachements werden bei Gruppenmails nur einmal abgelegt. (Nicht in jeder Inbox)
+
+==== US: Reports (5 SP)
+Mit dem FH-Complete AddOn "Reports" werden diverse Auswertungen erstellt.
+
+.Themen:
+- Vergleich zu den Anmeldungen im Vorjahr.
+- Auswertung welche BewerberInnen die Bewerbung abgeschlossen haben, aber keinen Aufnahmetermin ausgewählt haben.
+- Noch nicht abgesandten Bewerbungen.
+- Wo wird die Bewerbung abgebrochen? Auch Interessant für Qualitätscheck des Tools (Usability).
+- Multiinteressenten: DoppelbewerberInnen mit Namen, Geburtsdatum und Stg auswerten.
+
+=== AP: Inbetriebnahme (5 SP)
+Die Inbetriebnahme beinhaltet Testing, Korrekturen und Support.
+
+.Inbetriebnahme
+[horizontal]
+*Testing*:: Testen und Abnahme der Userstories
+*Korrekturen*:: Fehlerbehebung und kleine Anpassungen der Software
+*Support*:: Wartung der Support inkl. Fehlerbehebungen
+
+<<<
+
+[appendix]
+== AGB
+
+include::../../AGB.asciidoc[]
+
+[appendix]
+== Screenshots
+Die Implementierung baut auf FH-Complete auf. Die hier angeführten Screenshots zeigen den Stand einer aktuellen Implementierung und sollen zur besseren Vorstellung beitragen. Das Design und Layout ist nicht fixiert und wird erst im Zuge des Projekts eingearbeitet. Ebenso wird die Funktionalität laut Angebot erweitert und in der Analyse finalisiert.
+
+.Login
+image::images/BewerbungLogin.png[]
+
+.Registration
+image::images/BewerbungRegistration.png[]
+
+.Mail mit Zugangscode
+image::images/BewerbungMailCode.png[]
+
+.Statusübersicht der Bewerbungen
+image::images/BewerbungAllgemeinStatus.png[]
+
+.Persönliche Daten
+image::images/BewerbungPersDaten.png[]
+
+.Kontaktdaten
+image::images/BewerbungKontakt.png[]
+
+.Dokumente
+image::images/BewerbungDokumente.png[]
+
+.Zugangsvoraussetzung
+image::images/BewerbungZGV.png[]
+
+.Bewerbung abschicken
+image::images/BewerbungAbschicken.png[]
+
+.Mehrfachbewerbung (Studiengang hinzufügen)
+image::images/BewerbungHinzufuegen.png[]
+
+.Mehrfachbewerbung (Varianten wählen)
+image::images/BewerbungHinzufuegenVarianten.png[]
+
+.Statusübersicht der Bewerbungen (Mehrfachbewerbung)
+image::images/BewerbungAllgemeinStatus2.png[]
+
+.Bewerbung abschicken (Mehrfachbewerbung)
+image::images/BewerbungAbschicken2.png[]
+
+.Bewerbung administrieren (Bewerberdetails)
+image::images/BewerberDetails.jpg[]
+
+[appendix]
+== Lastenheft FH St. Pölten
+
+Im Anhang das Lastenheft der FH St. Pölten vom 9.Dezember 2015
+
+:leveloffset: 2
+include::LastenheftStPoelten.asciidoc[]
+
+:leveloffset: 0

@@ -1,0 +1,60 @@
+<authorgroup>
+  <author>
+    <honorific>Fr.</honorific>
+    <firstname>Gabriele</firstname>
+    <surname>Költringer</surname>
+	<lineage>Magistra (MBA)</lineage>
+    <affiliation>
+      <shortaffil>Magistra</shortaffil>
+      <jobtitle>Geschäftführung</jobtitle>
+      <orgname>FortySeeds IT-Solutions GmbH</orgname>
+    </affiliation>
+  </author>
+  <editor>
+    <honorific>Hr.</honorific>
+    <firstname>Christian</firstname>
+    <surname>Paminger</surname>
+    <lineage>Ing. Dipl.Ing.(FH)</lineage>
+    <othername></othername>
+    <authorblurb>
+      <para>
+      Systementwickler
+      </para>
+    </authorblurb>
+  </editor>
+  <editor>
+    <honorific>Hr.</honorific>
+    <firstname>Michael</firstname>
+    <surname>Teser</surname>
+    <lineage>Dr.</lineage>
+    <othername></othername>
+    <authorblurb>
+      <para>
+      Projektleiter
+      </para>
+    </authorblurb>
+  </editor>
+  
+</authorgroup>
+
+<copyright>
+  <year>2016</year>
+  <holder>Forty Seeds IT-Solutions GmbH</holder>
+</copyright>
+
+<legalnotice>
+  <simpara>
+    
+  </simpara>
+</legalnotice>
+
+<revhistory>
+  <revision>
+    <revnumber>0.1</revnumber>
+    <date>27. Jänner 2016</date>
+    <authorinitials>CP</authorinitials>
+    <revremark>
+      Kopie des Angebots mit Lastenheft St.Pölten
+    </revremark>
+  </revision>
+</revhistory>

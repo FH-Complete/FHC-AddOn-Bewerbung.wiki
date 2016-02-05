@@ -1,0 +1,341 @@
+Lastenheft Onlinebewerbung FH St. Pölten
+========================================
+:department: IT & I
+:author: DI (FH) Martin Hochreiter
+:Stand: 09.12.2015 15:06
+
+== Einführung
+Die elektronische Möglichkeit zur Bewerbung wird an der Fachhochschule St. Pölten seit einigen Jahren verwendet und seit 2015 ist dies die Hauptoption für neue Bewerber. Die Programmbasis der aktuellen Onlinebewerbung ist sieben Jahre alt und kann einige zeitgemäße Anforderungen die vor
+allem die User Experience betreffen, nicht mehr abdecken. 
+
+== Ist-Zustand
+Derzeit wird ein Linux-basiertes auf PHP5 und Postgresql laufendes System verwendet, das erlaubt Fragenkataloge mit verschiedenen Felder/Fragetypen pro Studiengang zu hinterlegen, und Bewerbern ermöglicht, dass gleiche Felder/Fragen nur einmal eingetragen werden müssen.
+
+Wenn hinterlegt, kann der Bewerber nach Versand einen Aufnahmetesttermin wählen. Administriert werden Feld/Fragetypen, Kataloge, Aufnahmetermine, Fristen von der IT. Hinterlegte Antwortmails (Texte) können zum Teil von den zuständigen Sekretariaten bearbeitet werden.
+
+Ein AdministrationsGUI ermöglicht freigeschaltenen Anwendern, die Aktionen von Bewerbern zu sehen (Wann, welche Bewerbung begonnen, Status, vom System versandte Mails, Anmeldungen zu Aufnahmetermine) und einfache Aktionen zu setzen (Passwort neu setzen, Anmeldetermine ändern,
+Hilfestellung bei Ausfüllen des Formulars).
+
+Die Daten selbst werden in einem eigenen Schema der FH-Datenbank abgelegt, damit kann von anderen Anwendungen (FasO – Fachhochschul Verwaltungsapplikation) verknüpft werden.
+
+Nach Absenden einer Bewerbung wird eine Zusammenfassung für das Campus Service Center generiert die einen Link enthält, der Daten an die Importseite des FasO Systems übergibt um dort den Bewerber in der FH-Datenbank zu importieren.
+
+Einige Hintergrundprozesse (Cron-Jobs) löschen nicht bestätigte Registrierungen fürs Bewerbungssystem und erstellen automatisiert Reports.
+
+Grobziele sind das Design und die Usability an aktuelle Standards heranzubringen und den Komfort der Seite zu erhöhen sowie das Bewerbungssystem sehr viel mehr in das FasO Verwaltungsprogramm zu integrieren. Das Design soll resonsive sein, Uploads und große Datenfelder (z.B. Ort) mit Ajax Unterstützung ausgestattet sein sowie Seitenneuladen vermieden werden.
+
+Viele Daten wie Aufnahmetermine, Studiengangs-Bezeichnungen sollen im FasO verwaltet und vom Onlinebewerbungssystem verwendet werden.
+
+.Die Module sollen grob folgende Elemente enthalten:
+- Kundeninterface
+* Registrierungsformular für das Bewerbungssystem
+* Bewerbungsmöglichkeit für einen oder mehrere Studien-/Lehrgänge
+* Definierbare Bewerbungsformulare (Blöcke, Fragen, Positionen, etc.)
+* Mehrsprachigkeit der Bewerbung (Default: Deutsch/Englisch)
+* Auswahl/Änderungsmöglichkeit von Aufnahmeterminen (Default: 2 Systeme)
+* Messagingsystem zur Ablösung von E-Mail und sicherer Zustellung
+* Allgemeiner Downloadbereich (z.B. Anfahrtspläne)
+
+image::images/Kundeninterface.png[]
+
+- Administration (Rechtekonzept notwendig)
+* Anlegen und Editieren von Fragen/Fragentypen
+* Anlegen und Editieren von Fragenkatalogen pro Studiengang
+* Anlegen und Editieren von Aufnahmeterminen (FasO)
+* Zuordnen von Bewerber(Gruppen) zu Aufnahmeterminen (FasO)
+* Editieren der Standardtexte
+* Ändern von Zugangsdaten bei Bewerbern (FasO)
+* Ändern von Anmeldedaten (Aufnahmetermine) bei Bewerbern (FasO)
+* Editieren einer Bewerbung (Hilfestellung für Bewerber) (FasO)
+* Aktivierung von Registrierungen (Probleme bei Link innerhalb 24h)
+
+- API/Schnittstellen
+* Daten aus dem FasO (Default: Aufnahmetermindaten, Zuordnung Bewerber zu
+* Aufnahmetermin, Studiengangsdaten, Teile der Bewerbungsfelder, Bewerberdaten, BIS-
+* Meldungswerte [z.b. Orte, Ausbildungsstätten])
+
+- Automatisierte Hintergrundprozesse
+* Benachrichtigung nicht abgeschlossener Bewerbungen/Bewerber X Tage vor Bewerbungsfrist
+
+.Plattformen / Programmiersprachen / Datenbanken:
+Zu verwendendes Betriebssystem ist Ubuntu 14.04 LTS (64bit) mit den darin enthaltenen Standardpaketen.
+Zu verwende Programmiersprache ist PHP (Ubuntu Default) mit einem Apache 2.4 (Ubuntu Default) Webserver.
+Datenbank ist die vorhandene Postgresql (derzeit 9.1) zu verwenden (Eigenes Schema in der Datenbank, sowie Zugriff auf die FH Datenbank Schemata zum lesen/schreiben).
+
+== Anforderungen
+.Standard Ablauf Bewerbung (Terminsystem Technik/Wirtschaft)
+["plantuml", "StandardAblaufBewerbung.png"]
+---------------------------------------------------------------------
+(*) -right-> "Registrierung für Bewerbungssystem"
+note right: E-Mail Versand Freischaltelink
+--> "Klick auf Freischaltelink (in 24h)"
+note right: Visuelle Bestätigung Registrierung erfolgreich
+--> "Login Bewerbungssystem"
+--> "Auswahl Studien-/Lehrgang"
+--> "Ausfüllen der Felder/Upload Dokumente"
+--> "„Absenden“ der Bewerbung"
+note right: Empfangsbestätigung
+--> "Wenn vorhanden: Auswahl Testtermin"
+note right: Empfangsbestätigung
+--> "Übernahme FAS/Prüfung Zugangsvoraussetzungen"
+note right: Dokument nicht in Ordnung ->Status
+--> "Dokument korrigieren"
+--> "Wenn erlaubt: Termin ändern"
+--> "Wenn erlaubt: Dokumente nachreichen"
+---------------------------------------------------------------------
+
+.Ergänzung Terminsystem Soziales/Gesundheit
+["plantuml", "TerminsystemSoziales.png"]
+---------------------------------------------------------------------
+(*) -right-> "Zulassung zu Bewerbungsverfahren, Zuordnung Bewerber zu Gruppe"
+note right: Versand Anmeldedaten zu Terminwahl
+--> "Auswahl Termin"
+--> "Absolvierung Testdurchlauf"
+--> "Reihung der Ergebnisse, Zulassung zu nächstem Verfahrensschritt, Zuordnung Bewerber/Gruppe"
+note right: Versand Anmeldedaten zu Terminwahl
+--> "Auswahl Termin"
+--> "Absolvierung Testdurchlauf"
+---------------------------------------------------------------------
+
+== Details Kundeninterface
+.Felder, Feldtypen, Abhängigkeiten, Prüfungen
+Grundsätzlich wird der Inhalt eines Feldes geprüft (Default: Prüfung auf illegale Zeichen/SQL Injection/Cross Site Scripting, HTML Tags sowie ob Eingabe vorhanden, wenn mandatory). Einige Felder benötigen jedoch eigene Prüfungen oder haben Abhängigkeiten zu einem oder mehreren
+anderen Feldern:
+
+.Ausbildung
+image::images/Ausbildung.png[]
+
+Beispiel für einzelne Abhängigkeiten von Feld zu Feld:
+
+.Beispiel Abhängigkeit
+image::images/BeispielAbhaengigkeit.png[]
+
+Einige Felder lösen Aktionen im Benutzerinterface aus (z.B. Aufklappen, wenn Zustelladresse
+abweicht):
+
+.Aktionen Benutzerinterface
+image::images/AktionenBenutzerinterface.png[]
+
+Suchvorschläge bei Eingabe von mehr als 2 Buchstaben (Beispiel Ortsuche):
+
+.Suchvorschlag
+image::images/Suchvorschlag.png[]
+
+Weitere Eingabemöglichkeiten für eine Abfrage, wenn erforderlich (z.B. Muttersprache):
+
+.Allgemeine Feldtypen mit Prüfung:
+- Freitextfeld (Für Beschreibungen, Einleitung etc.), keine Texteingabe, ohne Prüfung Angabe von Stil (Standardtext, Überschrift 1, 2, 3 nach CSS Vorgabe)
+- Texteingabe (Standardtextfeld z.B. Name), Defaultprüfung
+- Zahleneingabe (Standardtextfeld z.B. SVNR), Defaultprüfung + Nur Zahl Prüfung
+- Checkbox / Radio (z.B. Inland/Auslandadresse), nur Mandatoryprüfung
+- Datumsfeld (Standardtextfeld, z.B. Geburtsdatum), Defaultprüfung + gültiges Datum
+- Dokumentenupload (Uploadfeld, z.B. Passkopie), Prüfung auf nicht größer als xx bzw. nicht kleiner als xx sowie erlaubten Dokumententyp. Upload asynchron mit Fortschrittsanzeige, Generierung von Thumbnail. Ein Dokument soll mehrere Seiten haben können (z.B. Maturazeugniss)
+- Online Editor (Onlineeditor wo Texte anhand Vorlage ausgefüllt werden können, z.B. Motivationsbericht), Defaultprüfung – Hier können HTML Tags enthalten sein.
+- Kombinationsfeld (z.B. Bundesland)
+- Textfeld mit Ajax Suche/Ergänzung (z.B. Ort/PLZ)
+
+Gleiche Felder, die bereits ausgefüllt wurden (z.B. Vorname Nachname) werden vorausgefüllt.
+Jedes Feld soll die Möglichkeit zur Hinterlegung und Anzeige eines Hilfetextes haben.
+Bewirbt sich ein im AD vorhandener User (z.B. Bachelor für Master) dann werden alle vorhandenen und passenden FasO Daten aus der Datenbank vorausgefüllt.
+
+.Registrierung für das Bewerbungssystem
+- Alle Bewerber müssen vor der Bewerbung einen neuen User durch Registrierung anlegen. Dies gilt nicht für Bewerber mit einem Fachhochschul AD Konto. Diese können sich mit ihren Kontodaten anmelden.
+- Abfrage von konfigurierbaren Feldern (Default: Vorname, Nachname, E-Mailadresse Wiederholung E-Mailadresse, Checkbox Datenschutzerklärung, Wohnort, Geburtsdatum) Anzeige von konfigurierbaren Freitexte (Default: Begrüßung, Datenschutzerklärung, Spamhinweis)
+- (Wird das Passwort vom System generiert muss hier kein selbst zu wählendes Passwort abgefragt werden)
+- Captcha oder ähnliches Verfahren zur Vermeidung von automatisierter Registrierung.
+
+- Nach Prüfung ob
+* alle mandatory Felder ausgefüllt wurden (Default: alle Felder mandatory),
+* E-Mailadressen beider Felder ident sind,
+* E-Mailadresse noch nicht im System vorhanden ist (Default: Eindeutigkeit!) und Captcha korrekt ist,
+wird der Bewerber registriert und eine Bestätigungsmail mit Link generiert, der innerhalb 24h zu bestätigen ist. (Wenn das System ein vorgegebenes Passwort generiert, muss dies hier mitgesandt werden)
+- Innerhalb 24h kann ohne Bestätigung des Links (oder Administrative Freischaltung) nicht
+angemeldet werden.
+* Wird der Link nicht innerhalb von 24h nicht gewählt, wird die Registrierung gelöscht.
+* Der Bewerber wird nach (erfolgreichem) Absenden zu einer Bestätigungsseite geführt, wo der Ablauf der Registrierung („Sie erhalten einen Link“) in einem konfigurierbaren Freitext erklärt wird.
+Der Freischaltelink führt zur Anmeldeseite des Bewerbungstools mit einem konfigurierbaren Hinweis „Sie können sich jetzt anmelden“
+
+.Registrierung
+image::images/Registrierung.png[]
+
+* Bewerbungsmöglichkeit für einen oder mehrere Studien-/Lehrgänge
+Anzeige aller begonnen oder abgesandten Bewerbungen mit Status (Default: künftiger Studiensemester). Alle Stati mit Interaktion (z.B. „noch nicht abgesandt“) führen per Klick zur Aktion (also bei „noch nicht abgesandt“ zur Versandmöglichkeit, oder bei „Nachzureichendes Dokument“ zum Dokumentenupload). Nach Absenden der Bewerbung ist der Defaultstatus: Abgesandt. Wird von der FH ein Fehler festgestellt, so wird der Status geändert (zb. Dokument unbrauchbar)
+* Defaultsortierung Angebot: sortiert nach Bachelor, Master, Weiterbildung – innerhalb alphabetisch)
+** Aufklappbare Anzeige aller wählbaren Studien-/Lehrgänge (Default: sortiert nach Bachelor, Master, Weiterbildung – innerhalb alphabetisch)
+** Bei Aufklappen eines Studien-/Lehrgangs werden definierbare Detailinformationen des Studiengangs angezeigt (Default: Info aus Faso + Freitext) sowie ein „Jetzt Bewerben“ Button.
+** Gibt es Vollzeit und Berufsbegleitend Varianten so muss abgefragt werden wofür (eines von beiden oder beide) beworben wird.
+
+.Studiengangswahl
+image::images/Studiengangswahl.png[]
+
+.Definierbare Bewerbungsformulare
+Bewerbungsformulare bestehen aus mehreren konfigurierbaren Blöcken wobei bestimmte Blöcke
+immer vorhanden sind (Default: Persönliche Daten, Zugangsvoraussetzungen, Zusammenfassung,
+Absenden)
+
+- *Persönliche Daten*: Besteht für alle Bewerbungen immer aus den gleichen konfigurierbaren Feldern und werden, wenn einmal ausgefüllt, vorausgefüllt. Auch bestimmte, immer notwendige Dokumente (Pass, Lebenslauf) werden hier abgelegt.
+
+.Personendaten
+image::images/Personendaten.png[]
+
+- *Zugangsvorrausetzungen*: Enthalten Allgemeine und spezifische Zugangsdaten. Allgemeine
+Zugangsdaten sind gleich innerhalb von einer Bewerbungsgruppe (Bachelor oder Master oder
+Weiterbildung). Spezifische Zugangsdaten sind Felder/Dokumente die nur ein
+Studiengang/Lehrgang benötigt
+
+.Zugangsvoraussetzung
+image::images/Zugangsvoraussetzung.png[]
+
+- *Zusammenfassung*: Zeigt alle angegebenen Daten nach Blöcken sortiert an. Dokumente werden mit kleinen Thumbnails und Namen dargestellt. Dies kann auch als PDF ausgedruckt werden mit der Option von zusätzlichen Feldern (z.B. Unterschrift um dies als „Vertrag“ zu verwenden)
+
+.Zusammenfassung
+image::images/Zusammenfassung.png[]
+
+- Lehrgänge können noch einen eigenen Block „Rechnungsdaten“ enthalten.
+
+Das Absenden der Bewerbung ist ein „bewusster“ Vorgang der, wenn alle Blöcke korrekt und
+vollständig (mandatory Felder) ausgefüllt wurden (Visualisierung in der Übersicht) jederzeit durchgeführt werden kann. Der Eingang der Bewerbung wird durch eine pro Studiengang definierbare Nachricht im Messagingsystem bestätigt.
+
+.Bewerbung
+image::images/Bewerbung.png[]
+
+Sind nach dem Absenden für diesen Studiengang schon Aufnahmetermine verfügbar (System
+Technik/Wirtschaft, Termine noch nicht abgelaufen, Plätze verfügbar) dann führt das Absenden direkt zur Terminauswahl für diesen Studiengang – dies muss aber nicht sofort gemacht werden.
+
+.Aufnahmetermine
+image::images/Aufnahmetermine.png[]
+
+Der Aufnahmetermin wird durch eine pro Studiengang definierbare Nachricht im Messagingsystem bestätigt.
+
+.Aufnahmetermine
+Die Seite der Aufnahmetermine bietet die Übersicht über bereits gewählte Aufnahmetermine zu
+gewählten Studiengängen und lässt diese ändern, wenn dies erlaubt und die Frist noch nicht
+abgelaufen ist und, wenn limitiert, Plätze verfügbar sind. Jeder Termin hat eine berechtigte Bewerbergruppe.
+
+.Aufnahmetermine gibt es in mehreren Varianten:
+- Sammeltermine für mehrere Studiengänge (z.B. 4x Testtermin Technik für x Studiengänge, nur ein Termin kann pro Bewerber und Jahr gewählt werden). Diese Termine können eine Maximalzahl haben sowie eine Frist, ab/bis wann gewählt werden kann. Die Maximalanzahl kann fix eingetragen werden oder sich aus zugeordneten Räumen ergeben. Die Zuordnung von Bewerber zu Raum erfolgt vom System.
+- Einzelaufnahmetermin für einen Studiengang (z.B. 10x Testtermin für Diätologie). Diese Termine können eine Maximalzahl haben sowie eine Frist, bis wann beworben werden kann. Die
+Maximalanzahl kann fix eingetragen werden oder sich aus zugeordneten Räumen ergeben. Die
+Zuordnung von Bewerber zu Raum erfolgt vom System.
+- Gesprächstermine für einen Studiengang (z.B. Termin xx.xx.xxxx xx:xx 2 Prüfer, 2 Räume). Hier ist pro Raum eine Person möglich. Diese Termine haben ebenso eine Anmeldefrist.
+
+.Aufnahmevarianten
+image::images/Aufnahmevarianten.png[]
+
+Bei anderen Aufnahmevarianten werden hier einer Gruppe von Bewerbern ab Freischaltung für eine
+limitierte Zeitdauer eine Anmeldung für einen Termin ermöglicht.
+
+.Nachrichten
+Das Messagingsystem soll ein Mailsystem innerhalb des Websystems darstellen. Es soll die
+Möglichkeit bieten HTML Nachrichten mit einem Anhang Dokument an Bewerber zu senden, und
+diese Wiederum sollen darauf antworten können, bzw. an eine fixe Adresse eine neue Frage stellen können. Mailerstellung soll im System mit einem Editor (z.B. ckeditor) erfolgen.
+Das System soll damit einen persönlichen Nachrichtenaustausch ermöglichen ohne auf
+Junk/Spamprobleme zu stoßen.
+Jede vom System generierte Nachricht soll ab dem erfolgreichen Login (nach Registrierung) in dieses Nachrichtensystem zugestellt werden und für den Bewerber nachlesbar sein.
+Der Bewerber soll zusätzlich die Möglichkeit haben, eine Benachrichtigung an seine Mailadresse zu erhalten – diese soll ihn aber nur über eine neue Nachricht informieren (definierbarer Text und Betreff).
+
+Beispiel Übersicht (Design anzupassen sowie Unterscheidung ein-/ausgehend, Neue Nachricht)
+
+.Nachrichtenübersicht
+image::images/NachrichtenUebersicht.png[]
+
+Beispiel Detail (Design anzupassen, Antwortmöglichkeit, wenn eingehend)
+
+.Nachrichtendetail
+image::images/Nachrichtendetail.png[]
+
+.Downloads
+Der Downloadbereich soll die Möglichkeit bieten Dokumente mit Titel und kurzer Beschreibung allen bzw. Gruppen von Bewerbern zur Verfügung zu stellen (z.B. Anfahrtsplan FH für Alle oder Reihungstestergebnisse für eine Gruppe Studiengang Physiotherapie).
+
+Designbeispiel von der aktuellen Website mit Downloads
+
+.Downloads
+image::images/Downloads.png[]
+
+== Administrationsoberfläche
+Das meiste der Daten kann und soll im FasO editiert werden können. Eigene Eingriffsmöglichkeiten müssen für folgende Bereiche geschaffen werden (z.B. durch xxx/admin URL zugänglich für freigegebene AD User):
+
+- Es müssen AD Usern Rechte auf bestimmte Bereiche der Administration erteilt werden können – (Default: Es sollen nicht jeder die Fragenkataloge bearbeiten können)
+- „Login as“: Es muss möglich sein, nach einem Bewerber zu suchen und die Bewerbungsoberfläche mit seinem User administrativ zu öffnen um Hilfestellung geben zu können.
+- „Bewerberdetail“: Es muss möglich sein, eine Komplettübersicht einer Bewerbung auf eine Seite anzuzeigen (für externe Applikationen sowie um die Daten drucken zu können)
+
+- Fragekataloge: Fragenblöcke (z.B. Zugangsvorrausetzungen) müssen von der Bezeichnung
+mehrsprachig geändert werden können, deren Position verschoben, aktiv/inaktiv gesetzt sowie neue Blöcke angelegt werden können.
+* Die Zuordnung von Fragen zu Fragenblöcken muss ebenfalls editiert werden können.
+* Fragen selbst müssen ebenso von der Bezeichnung mehrsprachig geändert werden können, die
+Position verschoben (2 Spalten), Abhängigkeiten (Hide/Unhide von anderen Feldern) definiert, Prüfregeln zugwiesen (Abhängigkeit zu anderen Feldern – z.B. Ausbildung) sowie inhaltliche Prüfung (z.B. Mailadresse) sowie mandatory/nicht mandatory verändert werden können. Aktiv/Inaktiv ergibt sich aus der Zuordnung zu einem Block.
+* Alle Felder jeden Typs müssen auch neu erstellt werden können, mit Ausnahme von definierten Spezialfeldern (Default: Ortsauswahl, Sprachkenntnisse).
+Die Bezeichnungen (und bei Textfeldern wie Überschrift, Freitext) sollen auch in einem Editor (wie ckeditor) bearbeitet werden können.
+* Beispiel (derzeit)
+
+.Administration
+image::images/Administration.png[]
+
+- Stati: Die in der Studiengangsübersicht angezeigten Stati bei begonnen und abgeschlossenen Bewerbungen sollen mehrsprachig (Default: Deutsch/Englisch) pro Studiengang bearbeitet werden können. 
+Es gibt ein Defaultset z.B. Systemstatus:
+* Bewerbung begonnen
+* nicht abgesandt
+* nicht vollständig -> Angezeigter Status: nicht vollständig aber bei Studiengang BSO „begonnen“
+* Nicht vollständig, Vollständig
+** nicht abgesandt
+** Abgesandt kein Termin gewählt
+** Abgesandt und Termin gewählt
+** Abgesandt kein Termin gewählt/Dokument nachzureichen
+** Abgesandt und Termin gewählt/Dokument nachzureichen
+** Abgesandt Termin verfügbar
+** Abgesandt/Dokument nachzureichen Termin verfügbar.
+
+Jeder „abgesandt“ Status kann auch ein „Bewerbung fehlerhaft“ oder geprüft Status haben – wenn das Sekretariat ein Feld/Dokument als fehlerhaft markiert oder den Status des Interessenten ändert.
+
+Automatischer Versand: Alle automatisch versandten Mails (z.B. Eingangsbestätigung müssen auch mehrsprachig (Default: Deutsch/Englisch) mit einem Editor (z.B. ckeditor) bearbeitet werden können.
+
+Beispiel (derzeit):
+
+.AdministrationMails
+image::images/AdministrationMails.png[]
+
+- Messaging: Das Messagingsystem soll dazu dienen, an Einzelbewerber Nachrichten zu übermitteln, Einzelanfragen zu beantworten, als auch Gruppen von Bewerbern Nachrichten zukommen zu lassen. Jede ausgehende Nachricht wird beim jeweiligen Bewerber in der Mailhistory abgelegt.
+* Wurden im laufenden Bewerbungsjahr noch keine Bewerbungen abgeschlossen, wird eine Info an eine editierbare Mailadresse versandt, dass eine neue Nachricht des Bewerbers XY verfügbar ist. Ein Link soll direkt zur Nachricht führen und auch gleich die Antwortmöglichkeit ermöglichen. Ist mindestens eine Bewerbung im laufenden Bewerbungsjahr abgeschlossen, werden Anfragenbenachrichtigungen an eine beim dem jeweiligen Studiengang hinterlegte Mailadresse versandt.
+* Abzusendende Mails werden immer mit derselben Adresse und Namen versandt (konfigurierbar) bis eine Bewerbung abgeschlossen wurde.
+* Danach ist die Absende Bezeichnung und die Mailadresse ist beim Studiengang hinterlegt und muss nicht die Bewerbungsadresse sein (damit kann ein Studiengang die Kommunikation auch bewusst aus dem System rausnehmen).
+
+Beispiel für Mailübersicht für neue Mails:
+
+.AdminstrationNeueMails
+image::images/AdminstrationNeueMails.png[]
+
+Beispiel für Maileditor
+
+.AdminstrationMailEditor
+image::images/AdminstrationMailEditor.png[]
+
+== APIs / Daten In/Out
+Dieser Block dient zur Beschreibung, welche Daten vom FasO wo entnommen werden können,
+welche Daten wo abgelegt werden müssen.
+Dazu sind Detailbeschreibungen notwendig die zum jetzigen Zeitpunkt (07.12.2015) noch nicht
+gemacht werden können.
+
+.Einige Informationen können schon genauer in kurzen Sätzen beschrieben werden:
+- Bewerber wird als Pre-Interessent bei Beginn Bewerbung angelegt.
+- Ist die Bewerbung geprüft und in Ordnung wird der Pre-Interessent zum Interessenten
+(Statusanzeige)
+- Abgesandte Bewerbungen sind so lange „OK“ bis ein Feld davon als „nicht OK“ gesetzt wird.
+- Aufnahmetermine werden im FasO angelegt und verwaltet (Zuordnung mit Pre-Interessent/Interessenten ID) inklusive den Fristen.
+- Studiengänge aus FasO (VZ/BB muss währende der Bewerbung abgefragt werden) + Fristen
+- Uploads werden FasO Dokumentenlib übergeben und Pre-Interessent ID zugeordnet
+- BIS-Daten müssen nicht editierbar für den Bewerber (Dropdown) abgefragt werden – bei großen Datenfeldern (zb. Ort) sind hier AJAX Such/Vorschlagsmethoden anzuwenden.
+- Nicht alle Felder der Bewerbung sind im FasO notwendig/enthalten. Manche Felder müssen
+außerhalb des FasO abgelegt werden. Es gibt damit innerhalb der Bewerbung FasO Felder und nicht FasO Felder.
+- Ist der Bewerber vom Pre-Interessent zum Interessent geworden darf er Daten für diesen
+Studiengang nicht mehr ändern.
+
+== Hintergrundprozesse
+- Reminder: Der Bewerber soll XY Tage (konfigurierbar) vor Ablauf der Bewerbungsfrist für einen Studiengang XY einen Reminder bekommen (Mailinhalt/Betreff, Absende Adresse konfigurierbar), dass er seine Bewerbung noch nicht abgeschlossen hat.
+- Löschen von Nicht aktivierten Links: Bewerber die nicht innerhalb von 24h den Freischaltelink bestätigen, werden inklusive aller Daten wieder gelöscht.
+
+== Abnahme/Freigabe
+Die Abnahme/Freigabe erfolgt durch Prüfung in folgenden Bereichen:
+
+Technische Prüfung: Franz Kern, DI (FH) Martin Hochreiter +
+Inhaltliche Prüfung: Ines Weinauer +
+Funktionelle Prüfung: Ines Weinauer, Birgit Ullrich +
