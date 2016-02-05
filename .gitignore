@@ -2,5 +2,6 @@
 *.odt
 *.pdf
 *.xml
+FHStP/*.png
 !*docinfo.xml
 
