@@ -63,6 +63,7 @@ Zu verwende Programmiersprache ist PHP (Ubuntu Default) mit einem Apache 2.4 (Ub
 Datenbank ist die vorhandene Postgresql (derzeit 9.1) zu verwenden (Eigenes Schema in der Datenbank, sowie Zugriff auf die FH Datenbank Schemata zum lesen/schreiben).
 
 == Anforderungen
+
 .Standard Ablauf Bewerbung (Terminsystem Technik/Wirtschaft)
 ["plantuml", "StandardAblaufBewerbung.png"]
 ---------------------------------------------------------------------

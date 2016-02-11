@@ -25,8 +25,8 @@
   <editor>
     <honorific>Hr.</honorific>
     <firstname>Michael</firstname>
-    <surname>Teser</surname>
-    <lineage>Dr.</lineage>
+    <surname>Tesar</surname>
+    <lineage>Dipl.Ing. Mag. Dr.</lineage>
     <othername></othername>
     <authorblurb>
       <para>
@@ -55,6 +55,14 @@
     <authorinitials>CP</authorinitials>
     <revremark>
       Kopie des Angebots mit Lastenheft St.Pölten
+    </revremark>
+  </revision>
+  <revision>
+    <revnumber>0.2</revnumber>
+    <date>11. Februar</date>
+    <authorinitials>CP</authorinitials>
+    <revremark>
+      Aufbereitung Pfichtenheft Vorlage für Workshops
     </revremark>
   </revision>
 </revhistory>
