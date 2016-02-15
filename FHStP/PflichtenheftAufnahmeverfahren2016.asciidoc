@@ -67,7 +67,7 @@ Im Folgenden wird der Prozess "Aufnahmeverfahren" beschrieben. Das Dokument wird
 === UseCase (UserStories)
 Vereinfachte Dartstellung, Details erfolgen im Analyseworkshop.
 
-[plantuml, file=images/usecase.png]
+[plantuml, usecase.png]
 ---------------------------------------------------------------------
 actor Bewerber
 actor Assistenz
@@ -101,7 +101,7 @@ Assistenz ----> (Inskription)
 === Aktivitätsdiagramm
 Vereinfachte Dartstellung, Details erfolgen im Analyseworkshop.
 
-[plantuml, file=images/activity.png]
+[plantuml, activity.png]
 ---------------------------------------------------------------------
 (*) --> "1.1 Registrierung"
 note left: Nur wenn noch nicht registriert
@@ -156,7 +156,7 @@ Studiengängen Terminwahl frei
 
 === Sequenzdiagramm
 
-[plantuml, file=images/sequence.png]
+[plantuml, sequence.png]
 ---------------------------------------------------------------------
 hide footbox
 title Aufnahmeverfahren
@@ -201,9 +201,7 @@ deactivate Bewerber
 
 == Aufnahmenverfahren Prozessbeschreibung im Detail
 
-----
 Die Implementierung baut auf FH-Complete auf. Die hier angeführten Screenshots zeigen den Stand einer aktuellen Implementierung und sollen zur besseren Vorstellung beitragen. Das Design und Layout ist nicht fixiert und wird erst im Zuge des Projekts eingearbeitet. Ebenso wird die Funktionalität laut Angebot erweitert und in der Analyse finalisiert.
-----
 
 
 === 1.1 Registrierung

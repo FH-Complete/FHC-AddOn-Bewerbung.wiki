@@ -50,19 +50,19 @@
 
 <revhistory>
   <revision>
+    <revnumber>0.2</revnumber>
+    <date>11. Februar</date>
+    <authorinitials>MT</authorinitials>
+    <revremark>
+      Aufbereitung Pfichtenheft Vorlage für Workshops
+    </revremark>
+  </revision>
+<revision>
     <revnumber>0.1</revnumber>
     <date>27. Jänner 2016</date>
     <authorinitials>CP</authorinitials>
     <revremark>
       Kopie des Angebots mit Lastenheft St.Pölten
-    </revremark>
-  </revision>
-  <revision>
-    <revnumber>0.2</revnumber>
-    <date>11. Februar</date>
-    <authorinitials>CP</authorinitials>
-    <revremark>
-      Aufbereitung Pfichtenheft Vorlage für Workshops
     </revremark>
   </revision>
 </revhistory>
